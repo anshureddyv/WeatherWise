@@ -1,0 +1,12 @@
+{
+  "name": "WeatherWise — Weather That Helps You Decide",
+  "short_name": "WeatherWise",
+  "description": "A smart weather dashboard for everyday decisions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1526",
+  "theme_color": "#101d32",
+  "icons": [
+    { "src": "/assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

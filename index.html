@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d32">
+  <meta name="description" content="WeatherWise — weather that helps you decide.">
+  <title>WeatherWise — Weather That Helps You Decide</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="WeatherWise home"><span class="brand-mark">W</span><span>weather<span class="brand-accent">wise</span><small>WEATHER THAT HELPS YOU DECIDE</small></span></a>
+    <form id="search-form" class="searchbar" role="search">
+      <label class="sr-only" for="city-search">Search city</label>
+      <span class="search-symbol">⌕</span>
+      <input id="city-search" type="search" placeholder="Search city or postcode…" autocomplete="off" required>
+      <button class="search-btn" type="submit">Search</button>
+    </form>
+    <div class="header-actions">
+      <button id="location-btn" class="icon-btn" type="button" title="Use my location" aria-label="Use my location">◎</button>
+      <div class="unit-switch" aria-label="Temperature unit">
+        <button id="unit-c" class="unit active" type="button" aria-pressed="true">°C</button>
+        <button id="unit-f" class="unit" type="button" aria-pressed="false">°F</button>
+      </div>
+      <button id="theme-btn" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">☼</button>
+      <button id="install-btn" class="install-btn" type="button" hidden>Install app</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="welcome-row">
+      <div><p class="eyebrow">YOUR PERSONAL WEATHER COMPANION</p><h1>Make today <span>weather-wise.</span></h1><p class="subhead">A little forecast clarity goes a long way.</p></div>
+      <div class="updated-pill"><i></i><span id="updated-label">Waiting for weather data</span></div>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite">Enter a city to get started, or use your current location.</div>
+
+    <section class="dashboard-grid" aria-label="Current weather">
+      <article class="hero-card panel">
+        <div class="hero-top"><div><p class="eyebrow">CURRENT WEATHER</p><h2 id="place-name">—</h2><p id="place-meta" class="muted">Search for a city to begin</p></div><div class="live-tag"><span></span> LIVE</div></div>
+        <div class="current-main"><div><div class="temperature"><span id="current-temp">--</span><sup id="temp-unit">°C</sup></div><p id="condition" class="condition">Waiting for conditions</p><p id="feels-like" class="muted">Feels like —</p></div><img id="current-icon" class="weather-icon" alt="" src="https://cdn.weatherapi.com/weather/64x64/day/116.png"></div>
+        <div class="hero-foot"><span>☀ Sunrise <b id="sunrise">—</b></span><span>☾ Sunset <b id="sunset">—</b></span><span>◷ Local time <b id="local-time">—</b></span></div>
+      </article>
+      <article class="panel metric-panel"><div class="section-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Weather details</h2></div><span class="heading-icon">✳</span></div>
+        <div class="metrics-grid">
+          <div class="metric"><span class="metric-icon">◌</span><span class="metric-label">Humidity</span><strong id="humidity">—</strong><small>Relative moisture</small></div>
+          <div class="metric"><span class="metric-icon">↗</span><span class="metric-label">Wind</span><strong id="wind">—</strong><small id="wind-dir">Wind speed</small></div>
+          <div class="metric"><span class="metric-icon">◉</span><span class="metric-label">Pressure</span><strong id="pressure">—</strong><small>Atmospheric pressure</small></div>
+          <div class="metric"><span class="metric-icon">☼</span><span class="metric-label">UV index</span><strong id="uv">—</strong><small id="uv-label">Solar intensity</small></div>
+          <div class="metric"><span class="metric-icon">◍</span><span class="metric-label">Air quality</span><strong id="aqi">—</strong><small id="aqi-label">US EPA index</small></div>
+          <div class="metric"><span class="metric-icon">☂</span><span class="metric-label">Rain chance</span><strong id="rain-now">—</strong><small>Forecast probability</small></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel decision-panel">
+      <div class="section-heading decision-heading"><div><p class="eyebrow">THE SMART PART</p><h2>Should I?</h2><p class="muted">Practical advice based on the weather, not guesswork.</p></div><div class="mode-tabs" role="group" aria-label="Dashboard mode"><button class="mode active" data-mode="everyday" type="button">Everyday</button><button class="mode" data-mode="farmer" type="button">Farmer</button><button class="mode" data-mode="event" type="button">Event planner</button></div></div>
+      <div class="decision-layout">
+        <div class="decision-score"><div class="score-ring" id="score-ring"><div><strong id="score-value">—</strong><small>OUT OF 100</small></div></div><span id="score-verdict" class="verdict">Waiting for forecast</span><p id="score-context" class="muted">Choose an activity to see a recommendation.</p></div>
+        <div class="decision-content"><label for="activity-select">I’m thinking about…</label><select id="activity-select">
+          <option value="run">Going for a run</option><option value="dry">Drying clothes outside</option><option value="bike">Travelling by bike</option><option value="water">Watering my plants</option><option value="walk">Taking a long walk</option><option value="event">Organising an outdoor event</option>
+        </select><div id="decision-reasons" class="reason-list"><p>Weather insights will appear here.</p></div><div class="suggestion" id="suggestion">Search for a city to get practical suggestions.</div></div>
+      </div>
+    </section>
+
+    <section class="panel hourly-panel">
+      <div class="section-heading"><div><p class="eyebrow">PLAN THE NEXT 24 HOURS</p><h2>Hourly forecast</h2><p class="muted">Move the slider to explore the day and update your activity advice.</p></div><div class="selected-hour"><strong id="selected-hour-temp">—</strong><span id="selected-hour-time">Selected hour</span></div></div>
+      <div id="hourly-list" class="hourly-list"><div class="empty-state">Hourly forecast will appear here.</div></div>
+      <div class="slider-row"><span>Now</span><input id="hour-slider" type="range" min="0" max="23" value="0" aria-label="Select forecast hour" disabled><span>+23h</span></div>
+      <div id="hour-detail" class="hour-detail">Select an hour to see its conditions.</div>
+    </section>
+
+    <section class="panel forecast-panel">
+      <div class="section-heading"><div><p class="eyebrow">LOOK AHEAD</p><h2>5-day forecast</h2></div><span class="muted">A little planning, a lot less guessing.</span></div>
+      <div id="forecast-days" class="forecast-days"><div class="empty-state">Your five-day outlook will appear here.</div></div>
+    </section>
+
+    <section class="panel mode-panel" id="mode-insights">
+      <div class="section-heading"><div><p class="eyebrow" id="mode-eyebrow">EVERYDAY MODE</p><h2 id="mode-title">Your day, at a glance</h2></div></div>
+      <div id="mode-content" class="mode-content"><p class="muted">Mode-specific insights will appear when weather data loads.</p></div>
+    </section>
+
+    <section class="two-column">
+      <article class="panel alerts-panel"><div class="section-heading"><div><p class="eyebrow">STAY INFORMED</p><h2>Weather alerts</h2></div><span class="heading-icon">!</span></div><div id="alerts-list" class="alerts-list"><p class="muted">Alert information will appear here.</p></div></article>
+      <article class="panel commute-panel"><div class="section-heading"><div><p class="eyebrow">WEATHER-BASED TRAVEL</p><h2>Commute planner</h2></div><span class="heading-icon">↗</span></div>
+        <form id="commute-form" class="inline-form"><label>From<input id="from-city" placeholder="Starting city" required></label><label>To<input id="to-city" placeholder="Destination city" required></label><button class="primary-btn" type="submit">Compare</button></form>
+        <p class="fine-print">Compares forecast conditions only. It does not calculate traffic, road conditions or an actual route.</p><div id="commute-results" class="commute-results"><p class="muted">Enter two cities to compare upcoming weather windows.</p></div>
+      </article>
+    </section>
+
+    <section class="panel comparison-panel"><div class="section-heading"><div><p class="eyebrow">SIDE-BY-SIDE</p><h2>Compare cities</h2><p class="muted">Compare the next 24 hours across up to three places.</p></div></div>
+      <form id="compare-form" class="compare-form"><label>City 1<input id="compare-one" placeholder="Hyderabad" required></label><label>City 2<input id="compare-two" placeholder="Mumbai" required></label><label>City 3 <small>(optional)</small><input id="compare-three" placeholder="Bengaluru"></label><button class="primary-btn" type="submit">Compare cities</button></form>
+      <div class="chart-wrap"><canvas id="city-chart" aria-label="Hourly temperature comparison chart" role="img"></canvas></div><div id="compare-status" class="fine-print" aria-live="polite">Add two or three cities to create a comparison.</div>
+    </section>
+
+    <section class="panel map-panel"><div class="section-heading"><div><p class="eyebrow">EXPLORE THE WEATHER</p><h2>Weather map</h2><p class="muted">Select any point on the map to check its weather.</p></div><span class="map-hint">Click anywhere on the map ↙</span></div><div id="weather-map" role="application" aria-label="Interactive map. Click a location to view its weather."></div><div id="map-result" class="map-result" aria-live="polite">Map weather will appear here after selecting a location.</div></section>
+
+    <footer><div class="brand footer-brand"><span class="brand-mark">W</span><span>weather<span class="brand-accent">wise</span><small>WEATHER THAT HELPS YOU DECIDE</small></span></div><p>Weather data provided by WeatherAPI.com · Maps © OpenStreetMap contributors</p><p class="fine-print">Forecasts are informational and should not replace official emergency alerts or professional safety advice.</p></footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
